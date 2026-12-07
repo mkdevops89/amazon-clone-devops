@@ -13,6 +13,42 @@ The target is a public application with authenticated access to operational tool
 | 3. CI/CD and security | Trace the GitHub Actions, Jenkins, and GitLab pipelines, then establish one release path. Keep alternate runners as runnable examples, reuse scan settings where practical, and publish scan evidence and release artifacts. | A release can be traced from commit through scans and an artifact to a deployed version. |
 | 4. Operations and recovery | Connect metrics, logs, alerts, and cost controls to the order workflow. Verify access to operational tools and exercise diagnosis and recovery. | An order can be traced through logs and metrics, and a controlled recovery can be verified. Each retained tool has a tested access method or recorded output. |
 
+### Release pipeline audit
+
+This audit covers committed configuration on `tradeflow-remodel` and the
+application chart on `origin/gitops-dev`. Pipeline execution, service access,
+and live cluster state still need validation.
+
+| Component | Build, scan, publish, and deploy behavior |
+| --- | --- |
+| GitHub Actions | `ci.yaml` builds and tests the app and runs Snyk, Trivy, and ZAP. Its push and PR triggers target `main`. `devsecops-ci.yaml` runs TruffleHog, SonarCloud, and repository-mode Trivy on historical branches or by manual dispatch. `deploy-app.yaml` calls `deploy_k8s.sh`, which pushes frontend and backend `latest` images to ECR, applies Kubernetes manifests, and restarts both workloads. The workflow defines a post-deploy ZAP scan. |
+| Jenkins | Builds the Maven artifact and Docker images, runs security scans including SonarQube and Trivy, generates SBOMs with Syft, and signs images with Cosign. It pushes images to ECR and the frontend image to Docker Hub, uploads reports to S3, and pushes Helm values to `gitops-dev`. Nexus publishing is planned for the Jenkins lab. |
+| GitLab CI | Builds both apps, runs Checkov, Gitleaks, SonarQube, dependency checks, Trivy, and ZAP, and publishes reports and a backend JAR to S3. It also pushes `latest` images to ECR and uses `kubectl` for direct deployment. Several scan jobs report findings without blocking the pipeline. |
+| Argo CD | The `amazon-app` application watches `ops/helm/amazon-app` on `gitops-dev` and reconciles the `devsecops` namespace with automated sync, pruning, and self-healing. |
+
+All three CI systems can publish the application’s `latest` images to ECR.
+GitHub Actions and GitLab also attempt direct deployment. The direct app
+manifests were removed in `f71c20b` after Helm superseded them, but both
+deployment paths still reference those files. The GitHub Actions script can
+publish images before reaching the missing manifests.
+
+**Proposed EKS lab release path.** GitHub Actions builds, tests, and scans the
+images, publishes approved images to ECR, and records their digests in the
+GitOps branch. Argo CD owns deployment. Jenkins demonstrates publishing a Maven
+artifact to Nexus. GitLab CI runs independent checks and publishes reports.
+S3 stores release evidence. Public hosting is evaluated in AWS and Deployment.
+
+**Before the repository rename.** Check the Jenkins clone URL and job
+configuration, the Argo CD source URL and repository access, and the Terraform
+drift detection build’s GitHub source. Verify GitHub Actions and AWS OIDC,
+GitLab mirroring, and scanner integrations. Review ECR and Docker Hub image
+names, the EKS cluster name, and SonarQube project keys as separate dependencies.
+
+**First implementation change.** Add `tradeflow-remodel` to the pull request
+base branches in `.github/workflows/ci.yaml` so PRs targeting the remodel
+branch run the existing validation workflow. Verify the workflow and its scan
+results on a test PR before changing publishing or deployment.
+
 ## Consolidation checklist
 
 - [ ] Inventory the existing workflows, deployment targets, Helm values, Terraform environments, scheduled jobs, and tool dependencies before moving or deleting them.
