@@ -2,11 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  async rewrites() {
+  rewrites() {
     const tradeflowApi = process.env.TRADEFLOW_API_URL;
-    return tradeflowApi ? [
+    return Promise.resolve(tradeflowApi ? [
       { source: "/api/tradeflow/:path*", destination: `${tradeflowApi}/api/tradeflow/:path*` },
-    ] : [];
+    ] : []);
   },
 };
 

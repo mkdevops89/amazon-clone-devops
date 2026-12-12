@@ -112,14 +112,14 @@ export default function WarehouseQueue() {
             <div><h2 id="queue-title">Orders</h2><p>{visible.length} of {orders?.length ?? 0} orders</p></div>
             <div className={styles.queueFilters}>
               <label>
-                Region
+                <span>Region</span>
                 <select value={region} onChange={(event) => setRegion(event.target.value as Region | "all")}>
                   <option value="all">All regions</option>
                   {regions.map((code) => <option value={code} key={code}>{regionNames[code]}</option>)}
                 </select>
               </label>
               <label>
-                Status
+                <span>Status</span>
                 <select value={status} onChange={(event) => setStatus(event.target.value as FulfillmentStatus | "all")}>
                   <option value="all">All statuses</option>
                   {Object.entries(fulfillment).map(([code, step]) => <option value={code} key={code}>{step.label}</option>)}
@@ -131,8 +131,8 @@ export default function WarehouseQueue() {
             </div>
           </div>
           {error && <p className={styles.queueMessage} role="alert">{error}</p>}
-          {notice && <p className={styles.queueMessage} role="status">{notice}</p>}
-          {loading && !orders && <p className={styles.queueMessage} role="status">Loading orders…</p>}
+          {notice && <output className={styles.queueMessage}>{notice}</output>}
+          {loading && !orders && <output className={styles.queueMessage}>Loading orders…</output>}
           {!loading && !!orders && visible.length === 0 && (
             <div className={styles.empty}><ClipboardList size={27} aria-hidden="true" /><h3>No matching orders</h3>
               <p>{orders.length ? "Change the region or status filter." : "Orders will appear here after a buyer places them."}</p></div>

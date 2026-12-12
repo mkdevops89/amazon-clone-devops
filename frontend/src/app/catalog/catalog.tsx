@@ -149,10 +149,10 @@ export default function Catalog() {
               </button>
             </div>
           </div>
-          {!stock && <p role="status">{connecting ? "Checking inventory…" : "Catalog preview. Start the order service to place orders."}</p>}
+          {!stock && <output className={styles.catalogStatus}>{connecting ? "Checking inventory…" : "Catalog preview. Start the order service to place orders."}</output>}
           {feedback && <p role="alert">{feedback}</p>}
           {placedOrder && (
-            <p role="status">Order placed. <Link className={styles.orderLink} href={`/catalog/orders/${placedOrder}`}>View order details <ArrowRight size={14} aria-hidden="true" /></Link></p>
+            <output className={styles.catalogStatus}>Order placed. <Link className={styles.orderLink} href={`/catalog/orders/${placedOrder}`}>View order details <ArrowRight size={14} aria-hidden="true" /></Link></output>
           )}
           {itemCount === 0 ? <p>Add products from the catalog to start a draft.</p> : (
             <ul>{products.filter(({ sku }) => quantities[sku] > 0).map(({ sku, name, price }) =>
@@ -196,7 +196,13 @@ export default function Catalog() {
                 {visibleProducts.map(({ sku, name, category, price, icon: Icon, tone }) => {
                   const units = unitsFor(sku, region);
                   const quantity = quantities[sku] ?? 0;
-                  const status = units === 0 ? "Out of stock" : units <= 20 ? "Low stock" : "In stock";
+                  const lowStock = units <= 20;
+                  const availableLevel = lowStock ? "low" : "in";
+                  const availableLabel = lowStock ? "Low stock" : "In stock";
+                  const level = units === 0 ? "out" : availableLevel;
+                  const status = units === 0 ? "Out of stock" : availableLabel;
+                  const draftLabel = quantity ? `Add · ${quantity} in draft` : "Add to draft";
+                  const addLabel = units === 0 ? "Unavailable" : draftLabel;
                   return (
                     <li key={sku} className={styles.row}>
                       <div className={styles.product}>
@@ -204,12 +210,12 @@ export default function Catalog() {
                         <div><strong>{name}</strong><small>{sku} <span aria-hidden="true">·</span> {category}</small></div>
                       </div>
                       <div className={styles.availability}>
-                        <span className={styles.stock} data-level={units === 0 ? "out" : units <= 20 ? "low" : "in"}>{status}</span>
+                        <span className={styles.stock} data-level={level}>{status}</span>
                         <small>{units} units</small>
                       </div>
                       <div className={styles.price}>{currency.format(price)}<small>per unit</small></div>
                       <button type="button" className={styles.add} disabled={placing || quantity >= units} aria-label={`Add ${name} to draft`} onClick={() => addToDraft(sku, units)}>
-                        <Plus size={16} aria-hidden="true" /> {units === 0 ? "Unavailable" : quantity ? `Add · ${quantity} in draft` : "Add to draft"}
+                        <Plus size={16} aria-hidden="true" /> {addLabel}
                       </button>
                     </li>
                   );
