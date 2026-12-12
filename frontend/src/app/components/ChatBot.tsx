@@ -2,16 +2,20 @@
 
 import { useChat } from 'ai/react';
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { MessageSquare, X, Send } from 'lucide-react';
 
 export default function ChatBot() {
     const [isOpen, setIsOpen] = useState(false);
+    const pathname = usePathname();
 
     // Vercel AI SDK hook that automatically manages the streaming state and history
     const { messages, input, handleInputChange, handleSubmit, isLoading } = useChat({
         api: '/api/chat',
         maxToolRoundtrips: 5,
     });
+
+    if (pathname === '/catalog' || pathname === '/warehouse' || pathname?.startsWith('/catalog/')) return null;
 
     return (
         <div className="fixed bottom-6 right-6 z-50">
@@ -32,7 +36,7 @@ export default function ChatBot() {
                     <div className="flex-1 p-4 overflow-y-auto space-y-4 bg-gray-50">
                         {messages.length === 0 && (
                             <div className="text-gray-500 text-sm text-center mt-4 bg-white p-4 rounded-lg shadow-sm border border-gray-100">
-                                Hi! I'm your AI Shop Assistant powered by AWS Bedrock. Looking for a gift? Ask me!
+                                Hi! I&apos;m your AI Shop Assistant powered by AWS Bedrock. Looking for a gift? Ask me!
                             </div>
                         )}
                         {messages.map(m => (
