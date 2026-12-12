@@ -5,8 +5,8 @@ import ConfigureAmplifyClientSide from "./amplify-cognito-config";
 import "@aws-amplify/ui-react/styles.css";
 
 export const metadata: Metadata = {
-  title: "Amazon Clone | Premium Shopping",
-  description: "A DevOps Reference Architecture",
+  title: "TradeFlow Platform",
+  description: "Regional inventory, order placement, and warehouse fulfillment.",
 };
 
 export default function RootLayout({
